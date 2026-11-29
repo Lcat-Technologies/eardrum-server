@@ -34,7 +34,7 @@ require (
 )
 
 require (
-	github.com/Lcat-Technologies/eardrum-postgres v1.3.5
+	github.com/Lcat-Technologies/eardrum-postgres v1.3.6
 	github.com/Masterminds/goutils v1.1.1 // indirect
 	github.com/Masterminds/semver/v3 v3.2.1 // indirect
 	github.com/Masterminds/sprig/v3 v3.2.3 // indirect

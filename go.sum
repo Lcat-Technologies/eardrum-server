@@ -10,6 +10,8 @@ github.com/Lcat-Technologies/eardrum-postgres v1.3.4 h1:9t4ZPgNdNUjfC2/HBdeyw/0O
 github.com/Lcat-Technologies/eardrum-postgres v1.3.4/go.mod h1:gcybl0mUewcF9M+vXraO/gI7X5eNRP9Yj+boDO0W8Uo=
 github.com/Lcat-Technologies/eardrum-postgres v1.3.5 h1:oOq5MBgb846NB+A/7zoYrRf4JKXMEZh5ZgdogKogRXw=
 github.com/Lcat-Technologies/eardrum-postgres v1.3.5/go.mod h1:p4qpn7C+4hEfGK8FfElvDyaRour7Pm/n3+BofwVwwoo=
+github.com/Lcat-Technologies/eardrum-postgres v1.3.6 h1:g4DFBtjYPCrnrJ+mbrUgkZOU14phntah3VDniswbnYM=
+github.com/Lcat-Technologies/eardrum-postgres v1.3.6/go.mod h1:p4qpn7C+4hEfGK8FfElvDyaRour7Pm/n3+BofwVwwoo=
 github.com/Lcat-Technologies/eardrum-prefix v1.0.6 h1:7fDOgkeqlwggVSimXylL09jNJPOfhG6wG9sqhgUh8B8=
 github.com/Lcat-Technologies/eardrum-prefix v1.0.6/go.mod h1:U63LIcECtHkuzSHmjYwyCFtxsOaz0s2SKCYzPq3hVOo=
 github.com/Lcat-Technologies/eardrum-prefix v1.0.8 h1:JS4MPU5n5fFcXnLzNAZN28z7Ibo4VaCmSx24RUQsoFk=
