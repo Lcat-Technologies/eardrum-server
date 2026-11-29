@@ -12,7 +12,7 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/Lcat-Technologies/eardrum-postgres/device"
-	earlog "github.com/Lcat-Technologies/eardrum-postgres/logs"
+	"github.com/Lcat-Technologies/eardrum-postgres/logs"
 	"github.com/Lcat-Technologies/eardrum-postgres/merchant"
 	"github.com/Lcat-Technologies/eardrum-postgres/postgresutils"
 	"github.com/Lcat-Technologies/eardrum-postgres/transaction"
@@ -81,7 +81,7 @@ func main() {
 	postgresInstance.Init(os.Getenv("POSTGRES_DBURL"))
 
 	// Perform auto-migration for multiple models
-	err := postgresInstance.Db.AutoMigrate(&user.User{}, &user.UnverifiedUser{}, &merchant.Merchant{}, &merchant.UnverifiedMerchant{}, &transaction.Transaction{}, &device.Device{}, &earlog.LogEntry{})
+	err := postgresInstance.Db.AutoMigrate(&user.User{}, &user.UnverifiedUser{}, &merchant.Merchant{}, &merchant.UnverifiedMerchant{}, &transaction.Transaction{}, &device.Device{}, &logs.Log{})
 	if err != nil {
 		customLog.Fatal().Msg(fmt.Sprintf("Failed to auto-migrate database: %s", err))
 	}
