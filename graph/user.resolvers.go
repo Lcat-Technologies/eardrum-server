@@ -6,13 +6,15 @@ package graph
 
 import (
 	"context"
-	pgerror"errors"
+	pgerror "errors"
+	"runtime/debug"
 	"time"
 
 	"github.com/AlekSi/pointer"
 	"github.com/Lcat-Technologies/eardrum-interfaces/errors"
 	"github.com/Lcat-Technologies/eardrum-postgres/transaction"
 	"github.com/Lcat-Technologies/eardrum-postgres/user"
+	"github.com/Lcat-Technologies/eardrum-prefix/logs"
 	"github.com/Lcat-Technologies/eardrum-prefix/validate"
 	"github.com/Lcat-Technologies/eardrum-server/auth"
 	"github.com/Lcat-Technologies/eardrum-server/encrypt"
@@ -147,7 +149,8 @@ func (r *mutationResolver) ForgotUserPassword(ctx context.Context, phoneNumber s
 	//return an error if phone number does not exist in verified form
 	if phoneexists.IsVerified == false {
 		err1 := errors.New(errors.EARUserNotFoundByPhone, pgerror.New("phone number does not exist in verified form"))
-		err1.Log()
+		entry := err1.Log(phoneNumber, "User", string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 	//send an OTP code to the phone number provided, return error if there is any
@@ -204,14 +207,16 @@ func (r *mutationResolver) ResetUserPassword(ctx context.Context, newPassword st
 	// Add this safety check to catch unauthenticated users
 	if u == nil {
 		err1 := errors.New(errors.EARUserUnauthenticated, pgerror.New("authentication required to reset user password"))
-		err1.Log()
+		entry := err1.Log(u.GetUsername(), u.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
 	role := u.GetRole()
 	if role != "user" {
 		err1 := errors.New(errors.EARUserUnauthenticated, pgerror.New("access to reset user password denied"))
-		err1.Log()
+		entry := err1.Log(u.GetUsername(), u.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
@@ -256,14 +261,16 @@ func (r *mutationResolver) UpdateUserPinCode(ctx context.Context, newPincode str
 	// Add this safety check to catch unauthenticated users
 	if u == nil {
 		err1 := errors.New(errors.EARUserUnauthenticated, pgerror.New("authentication required to update user pin code"))
-		err1.Log()
+		entry := err1.Log(u.GetUsername(), u.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
 	role := u.GetRole()
 	if role != "user" {
 		err1 := errors.New(errors.EARUserUnauthenticated, pgerror.New("access to Update user PinCode denied"))
-		err1.Log()
+		entry := err1.Log(u.GetUsername(), u.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 	username := u.GetUsername()
@@ -302,14 +309,16 @@ func (r *mutationResolver) UpdateUserFacialEmbeddings(ctx context.Context, newEm
 	// Add this safety check to catch unauthenticated users
 	if u == nil {
 		err1 := errors.New(errors.EARUserUnauthenticated, pgerror.New("authentication required to update facial embeddings"))
-		err1.Log()
+		entry := err1.Log(u.GetUsername(), u.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
 	role := u.GetRole()
 	if role != "user" {
 		err1 := errors.New(errors.EARUserUnauthenticated, pgerror.New("access to Update user facial embeddings denied"))
-		err1.Log()
+		entry := err1.Log(u.GetUsername(), u.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 	username := u.GetUsername()
@@ -342,14 +351,16 @@ func (r *mutationResolver) RegenerateUserQRCode(ctx context.Context) (*model.Use
 	// Add this safety check to catch unauthenticated users
 	if u == nil {
 		err1 := errors.New(errors.EARUserUnauthenticated, pgerror.New("authentication required to regenerate user qr code"))
-		err1.Log()
+		entry := err1.Log(u.GetUsername(), u.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
 	role := u.GetRole()
 	if role != "user" {
 		err1 := errors.New(errors.EARUserUnauthenticated, pgerror.New("access to regenerate user qr code denied"))
-		err1.Log()
+		entry := err1.Log(u.GetUsername(), u.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 	username := u.GetUsername()
@@ -382,14 +393,16 @@ func (r *queryResolver) GetUser(ctx context.Context) (*model.User, error) {
 	// Add this safety check to catch unauthenticated users
 	if user1 == nil {
 		err1 := errors.New(errors.EARUserUnauthenticated, pgerror.New("authentication required to get user"))
-		err1.Log()
+		entry := err1.Log(user1.GetUsername(), user1.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
 	role := user1.GetRole()
 	if role != "user" {
 		err1 := errors.New(errors.EARUserUnauthenticated, pgerror.New("access to get user profile denied"))
-		err1.Log()
+		entry := err1.Log(user1.GetUsername(), user1.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
@@ -422,13 +435,15 @@ func (r *queryResolver) GetUserStateByUUID(ctx context.Context, uuid []string) (
 	}
 	if s == nil {
 		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("access to get offline user denied"))
-		err1.Log()
+		entry := err1.Log(s.GetUsername(), s.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 	role := s.GetRole()
 	if role != "merchant" {
 		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("access to get offline user denied"))
-		err1.Log()
+		entry := err1.Log(s.GetUsername(), s.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
@@ -471,14 +486,16 @@ func (r *userResolver) Transactions(ctx context.Context, obj *model.User, limit 
 	// Add this safety check to catch unauthenticated users
 	if user1 == nil {
 		err1 := errors.New(errors.EARUserUnauthenticated, pgerror.New("authentication required to get user transactions"))
-		err1.Log()
+		entry := err1.Log(user1.GetUsername(), user1.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
 	role := user1.GetRole()
 	if role != "user" {
 		err1 := errors.New(errors.EARUserUnauthenticated, pgerror.New("access to get user transactions denied"))
-		err1.Log()
+		entry := err1.Log(user1.GetUsername(), user1.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 

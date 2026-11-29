@@ -3,8 +3,10 @@ package auth
 import (
 	"context"
 	"net/http"
+	"runtime/debug"
 
 	"github.com/Lcat-Technologies/eardrum-interfaces/errors"
+	"github.com/Lcat-Technologies/eardrum-prefix/logs"
 	"github.com/Lcat-Technologies/eardrum-server/pkg/jwt"
 	"github.com/rs/zerolog/log"
 )
@@ -50,7 +52,8 @@ func ForContext(ctx context.Context) (*jwt.TokenCredentials, error) {
 	err := ctx.Value("error")
 	if err != nil {
 		err1 := err.(*errors.PublicError)
-		err1.Log()
+		entry := err1.Log("", "", string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 	user, _ := ctx.Value(k).(*jwt.TokenCredentials)

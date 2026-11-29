@@ -2,11 +2,13 @@ package jwt
 
 import (
 	"os"
+	"runtime/debug"
 	"time"
 
+	"github.com/Lcat-Technologies/eardrum-interfaces/errors"
+	"github.com/Lcat-Technologies/eardrum-prefix/logs"
 	"github.com/dgrijalva/jwt-go"
 	"github.com/rs/zerolog/log"
-	"github.com/Lcat-Technologies/eardrum-interfaces/errors"
 )
 
 // secret key being used to sign tokens
@@ -15,17 +17,23 @@ var (
 )
 
 type TokenCredentials struct {
-    Username   string
-	Role string
+	Username string
+	Role     string
 }
 
 // returns the role of a given user
 func (tokencredentials *TokenCredentials) GetRole() string {
+	if tokencredentials == nil {
+		return ""
+	}
 	return tokencredentials.Role
 }
 
 // returns the username of a given user/merchant
-func (tokencredentials *TokenCredentials) GetUsername() (string) {
+func (tokencredentials *TokenCredentials) GetUsername() string {
+	if tokencredentials == nil {
+		return ""
+	}
 	return tokencredentials.Username
 }
 
@@ -41,7 +49,8 @@ func GenerateToken(credentials TokenCredentials) (string, error) {
 	tokenString, err := token.SignedString(JwtSecretKey)
 	if err != nil {
 		err1 := errors.New(errors.EARJwtSigningFailed, err)
-		err1.Log()
+		entry := err1.Log(credentials.Username, credentials.Role, string(debug.Stack()))
+		logs.Global.Add(entry)
 		return "", err1
 	}
 	return tokenString, nil
@@ -54,13 +63,14 @@ func ParseToken(tokenStr string) (*TokenCredentials, error) {
 	})
 	if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
 		credentials := &TokenCredentials{
-			Username:   claims["username"].(string),
-			Role: claims["role"].(string),
+			Username: claims["username"].(string),
+			Role:     claims["role"].(string),
 		}
 		return credentials, nil
 	} else {
 		err1 := errors.New(errors.EARJwtParsingFailed, err)
-		err1.Log()
+		entry := err1.Log("", "", string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 }

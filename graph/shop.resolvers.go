@@ -6,8 +6,9 @@ package graph
 
 import (
 	"context"
-	pgerror"errors"
+	pgerror "errors"
 	"fmt"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/Lcat-Technologies/eardrum-postgres/device"
 	"github.com/Lcat-Technologies/eardrum-postgres/merchant"
 	"github.com/Lcat-Technologies/eardrum-postgres/transaction"
+	"github.com/Lcat-Technologies/eardrum-prefix/logs"
 	"github.com/Lcat-Technologies/eardrum-prefix/validate"
 	"github.com/Lcat-Technologies/eardrum-server/auth"
 	"github.com/Lcat-Technologies/eardrum-server/encrypt"
@@ -207,7 +209,8 @@ func (r *mutationResolver) ForgotMerchantPassword(ctx context.Context, phoneNumb
 	//return an error if phone number does not exist in verified form
 	if phoneexists.IsVerified == false {
 		err1 := errors.New(errors.EARMerchantNotFoundByPhone, pgerror.New("phone number does not exist in verified form"))
-		err1.Log()
+		entry := err1.Log(phoneNumber, "merchant", string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
@@ -273,14 +276,16 @@ func (r *mutationResolver) ResetMerchantPassword(ctx context.Context, newPasswor
 	// Add this safety check to catch unauthenticated merchants
 	if s == nil {
 		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("authentication required to reset merchant password"))
-		err1.Log()
+		entry := err1.Log(s.GetUsername(), s.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
 	role := s.GetRole()
 	if role != "merchant" {
 		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("access to reset merchant password denied"))
-		err1.Log()
+		entry := err1.Log(s.GetUsername(), s.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 	username := s.GetUsername()
@@ -323,7 +328,8 @@ func (r *mutationResolver) RefreshToken(ctx context.Context) (*model.Authorizati
 	// Add this safety check to catch unauthenticated requests
 	if s == nil {
 		err1 := errors.New(errors.EARUnauthenticated, pgerror.New("authentication required to refresh token"))
-		err1.Log()
+		entry := err1.Log(s.GetUsername(), s.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
@@ -351,14 +357,16 @@ func (r *mutationResolver) UpdateMerchantPinCode(ctx context.Context, newPincode
 	// Add this safety check to catch unauthenticated requests
 	if u == nil {
 		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("authentication required to update merchant pincode"))
-		err1.Log()
+		entry := err1.Log(u.GetUsername(), "merchant", string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
 	role := u.GetRole()
 	if role != "merchant" {
 		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("access to Update merchant PinCode denied"))
-		err1.Log()
+		entry := err1.Log(u.GetUsername(), u.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 	username := u.GetUsername()
@@ -395,14 +403,16 @@ func (r *queryResolver) GetMerchant(ctx context.Context) (*model.Merchant, error
 	// Add this safety check to catch unauthenticated requests
 	if user == nil {
 		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("authentication required to get user"))
-		err1.Log()
+		entry := err1.Log(user.GetUsername(), user.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
 	role := user.GetRole()
 	if role != "merchant" {
 		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("access to get merchant profile denied!"))
-		err1.Log()
+		entry := err1.Log(user.GetUsername(), user.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 	username := user.GetUsername()

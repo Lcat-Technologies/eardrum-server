@@ -7,10 +7,12 @@ package graph
 import (
 	"context"
 	pgerror "errors"
+	"runtime/debug"
 
 	"github.com/Lcat-Technologies/eardrum-interfaces/errors"
 	Tx "github.com/Lcat-Technologies/eardrum-interfaces/transaction"
 	"github.com/Lcat-Technologies/eardrum-postgres/transaction"
+	"github.com/Lcat-Technologies/eardrum-prefix/logs"
 	"github.com/Lcat-Technologies/eardrum-server/auth"
 	"github.com/Lcat-Technologies/eardrum-server/graph/dataloader"
 	"github.com/Lcat-Technologies/eardrum-server/graph/model"
@@ -18,43 +20,7 @@ import (
 
 // CreateOnlineTransaction is the resolver for the createOnlineTransaction field.
 func (r *mutationResolver) CreateOnlineTransaction(ctx context.Context, input model.NewOnlineTransaction) (*model.Transaction, error) {
-	s, err := auth.ForContext(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	// Add this safety check to catch unauthenticated users
-	if s == nil {
-		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("authentication required to create online transaction"))
-		err1.Log()
-		return nil, err1
-	}
-
-	role := s.GetRole()
-	if role != "merchant" {
-		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("access to create transaction denied"))
-		err1.Log()
-		return nil, err1
-	}
-	username := s.GetUsername()
-
-	t, err := transaction.ProcessTransaction(r.Sql.Db, username, input)
-
-	if err != nil {
-		return nil, err
-	}
-
-	p := model.Transaction{
-		TransactionID:          t.GetTransactionID(),
-		CreatedAt:              t.GetCreatedAt(),
-		UpdatedAt:              t.GetUpdatedAt(),
-		TotalAmountInCents:     int(t.GetTotalAmountInCents()),
-		TransactionCostInCents: int(t.GetTransactionCostInCents()),
-		UserUsername:           t.GetUserName(),
-		MerchantUsername:       t.GetMerchantName(),
-	}
-
-	return &p, nil
+	return nil, nil
 }
 
 // CreateOfflineTransactions is the resolver for the createOfflineTransactions field.
@@ -66,14 +32,16 @@ func (r *mutationResolver) CreateOfflineTransactions(ctx context.Context, input 
 	// Add this safety check to catch unauthenticated users
 	if s == nil {
 		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("authentication required to create offline transactions"))
-		err1.Log()
+		entry := err1.Log(s.GetUsername(), s.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
 	role := s.GetRole()
 	if role != "merchant" {
 		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("access to create transaction denied"))
-		err1.Log()
+		entry := err1.Log(s.GetUsername(), s.GetRole(), string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 	username := s.GetUsername()
@@ -119,7 +87,8 @@ func (r *transactionResolver) Device(ctx context.Context, obj *model.Transaction
 	loaders := dataloader.ForContext(ctx)
 	if loaders == nil {
 		err1 := errors.New(errors.EARInternalError, pgerror.New("data loaders not found in context"))
-		err1.Log()
+		entry := err1.Log(obj.TransactionID, "", string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
@@ -136,13 +105,15 @@ func (r *transactionResolver) User(ctx context.Context, obj *model.Transaction) 
 	}
 	if s == nil {
 		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("access to get offline user denied"))
-		err1.Log()
+		entry := err1.Log(obj.TransactionID, "", string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 	role := s.GetRole()
 	if role != "merchant" {
 		err1 := errors.New(errors.EARMerchantUnauthenticated, pgerror.New("access to get offline user denied"))
-		err1.Log()
+		entry := err1.Log(obj.TransactionID, "", string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
@@ -150,7 +121,8 @@ func (r *transactionResolver) User(ctx context.Context, obj *model.Transaction) 
 	loaders := dataloader.ForContext(ctx)
 	if loaders == nil {
 		err1 := errors.New(errors.EARInternalError, pgerror.New("data loaders not found in context"))
-		err1.Log()
+		entry := err1.Log(obj.TransactionID, "", string(debug.Stack()))
+		logs.Global.Add(entry)
 		return nil, err1
 	}
 
