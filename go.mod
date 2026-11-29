@@ -17,8 +17,8 @@ require (
 
 require (
 	github.com/AlekSi/pointer v1.2.0
-	github.com/Lcat-Technologies/eardrum-interfaces v1.3.4
-	github.com/Lcat-Technologies/eardrum-prefix v1.0.6
+	github.com/Lcat-Technologies/eardrum-interfaces v1.3.5
+	github.com/Lcat-Technologies/eardrum-prefix v1.0.8
 	github.com/rs/cors v1.11.1
 	github.com/vikstrous/dataloadgen v0.0.10
 )
@@ -34,7 +34,7 @@ require (
 )
 
 require (
-	github.com/Lcat-Technologies/eardrum-postgres v1.3.4
+	github.com/Lcat-Technologies/eardrum-postgres v1.3.5
 	github.com/Masterminds/goutils v1.1.1 // indirect
 	github.com/Masterminds/semver/v3 v3.2.1 // indirect
 	github.com/Masterminds/sprig/v3 v3.2.3 // indirect
