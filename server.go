@@ -19,6 +19,7 @@ import (
 	"github.com/Lcat-Technologies/eardrum-postgres/user"
 	"github.com/Lcat-Technologies/eardrum-server/auth"
 	"github.com/Lcat-Technologies/eardrum-server/flush"
+
 	"github.com/Lcat-Technologies/eardrum-server/graph"
 	"github.com/Lcat-Technologies/eardrum-server/graph/dataloader"
 	"github.com/Lcat-Technologies/eardrum-server/phoneutils"
@@ -86,7 +87,7 @@ func main() {
 		customLog.Fatal().Msg(fmt.Sprintf("Failed to auto-migrate database: %s", err))
 	}
 	// Adviced execution: run the flusher in a goroutine without ctx.Done().
-	go flush.RunLogFlusher(context.Background(), postgresInstance.Db, 100, 2*time.Second)
+	go flush.RunLogFlusher(context.Background(), postgresInstance.Db, 5, 2*time.Second)
 
 	port := defaultPort
 	router := chi.NewRouter()
